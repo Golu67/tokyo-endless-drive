@@ -10,3 +10,9 @@ Made with three.js. All textures and music are generated in the browser.
 ## Accounts
 
 Players can make an account with a name and a password to keep their coins, cars and best score on any device. Accounts use Firebase (project `tokyo-endless-drive`). The key in `index.html` is public by design. `firestore.rules` decides who can read or change what: players can only save their own progress, and only owners can see all players, change progress or ban. An owner is a document in `owners` named with that player's user ID, added by hand in the Firebase console.
+
+## Street rivals and cars
+
+Rivals pull up next to you while you drive. Beat them over 800 m for coins. There are eight, ending with Kyle.
+
+New cars to save up for: Tora, Oni, Rai and Ryu. When you are logged in, these four are remembered on the device you bought them on, because the database rules only accept Yama and Kuro.
