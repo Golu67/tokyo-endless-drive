@@ -15,4 +15,4 @@ Players can make an account with a name and a password to keep their coins, cars
 
 Rivals pull up next to you while you drive. Beat them over 800 m for coins. There are eight, ending with Kyle.
 
-New cars to save up for: Tora, Oni, Rai and Ryu. When you are logged in, these four are remembered on the device you bought them on, because the database rules only accept Yama and Kuro.
+New cars to save up for: Tora, Oni, Rai and Ryu. Accounts save them too.

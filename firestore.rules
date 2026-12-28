@@ -11,8 +11,10 @@ service cloud.firestore {
         && d.up is map && d.up.keys().hasOnly(['nitro', 'grip', 'engine', 'armor', 'magnet'])
         && num(d.up.get('nitro', 0), 5) && num(d.up.get('grip', 0), 5) && num(d.up.get('engine', 0), 5)
         && num(d.up.get('armor', 0), 3) && num(d.up.get('magnet', 0), 4)
-        && d.cars is map && d.cars.keys().hasOnly(['yama', 'kuro'])
-        && num(d.cars.get('yama', 0), 1) && num(d.cars.get('kuro', 0), 1);
+        && d.cars is map && d.cars.keys().hasOnly(['yama', 'kuro', 'tora', 'oni', 'rai', 'ryu'])
+        && num(d.cars.get('yama', 0), 1) && num(d.cars.get('kuro', 0), 1)
+        && num(d.cars.get('tora', 0), 1) && num(d.cars.get('oni', 0), 1)
+        && num(d.cars.get('rai', 0), 1) && num(d.cars.get('ryu', 0), 1);
     }
     match /owners/{uid} {
       allow get: if me(uid);

@@ -138,7 +138,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMed
 const JP='"Dela Gothic One","Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif';
 
 /* ---------- saved setup ---------- */
-const VER=22;
+const VER=23;
 if(/^https?:/.test(location.protocol))fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{if(/^\d+$/.test(v.trim())&&+v>VER&&!sessionStorage.getItem('ted-v'+v.trim())){sessionStorage.setItem('ted-v'+v.trim(),1);if(typeof state!=='undefined'&&state!=='garage')return;return fetch(location.href,{cache:'reload'}).then(()=>location.reload())}}).catch(()=>{});
 const DEF={body:'kaze',paint:'#d3222a',finish:'gloss',accent:'#f4f1ea',livery:'twin',decal:'東京',wheel:'five',rim:'#d9dce0',wing:'gt',ride:.02,glow:'#19d3ff',lamp:'#fff3d6',tint:'dark',plate:'8086',scene:'night',map:'tour',sc0:'night',wrap:'',mode:'run',track:0,vol:.85,steer:'smooth',sens:1,gfx:'',fps:'',name:''};
 let cfg={...DEF},best=0;
@@ -1396,8 +1396,8 @@ const fv=v=>typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?{integerVa
  rowOf=d=>({uid:d.name.split('/').pop(),ut:d.updateTime,...uf(d.fields||{})});
 async function db(a,path,method='GET',body,keep){const h={Authorization:'Bearer '+await tok(a)};if(body)h['Content-Type']='application/json';return web(FD+path,{method,headers:h,body:body&&JSON.stringify(body),keepalive:!!keep})}
 const putP=(a,uid,o,ut,keep)=>db(a,'players/'+uid+'?'+Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&')+(ut?'&currentDocument.updateTime='+encodeURIComponent(ut):'&currentDocument.exists=false'),'PATCH',{fields:ff(o)},keep);
-// The database rules only take the first two cars, so the newer ones are kept on this device for each account.
-const DBCARS=['yama','kuro'],xcAll=()=>{try{return JSON.parse(localStorage.getItem('ted-xc'))||{}}catch(e){return{}}},xcKeep=()=>{if(!AC)return;const a=xcAll();a[AC.uid]=Object.keys(PRICE).filter(k=>!DBCARS.includes(k)&&bank.cars[k]);try{localStorage.setItem('ted-xc',JSON.stringify(a))}catch(e){}};
+// Cars the database rules accept. Any other car is kept on this device for each account.
+const DBCARS=['yama','kuro','tora','oni','rai','ryu'],xcAll=()=>{try{return JSON.parse(localStorage.getItem('ted-xc'))||{}}catch(e){return{}}},xcKeep=()=>{if(!AC)return;const a=xcAll();a[AC.uid]=Object.keys(PRICE).filter(k=>!DBCARS.includes(k)&&bank.cars[k]);try{localStorage.setItem('ted-xc',JSON.stringify(a))}catch(e){}};
 const capN=n=>clamp(Math.floor(+n)||0,0,1e9),snap=()=>{const c={},u={};for(const k of DBCARS)if(bank.cars[k])c[k]=1;for(const k in UPS)u[k]=clamp(Math.floor(+bank.up[k])||0,0,UPS[k][2]);return{coins:capN(bank.coins),best:capN(best),up:u,cars:c,seen:Date.now()}};
 function loadAcc(d){bank.coins=capN(d.coins);best=capN(d.best);for(const k in UPS)bank.up[k]=clamp(+(d.up||{})[k]||0,0,UPS[k][2]);const xc=AC?[].concat(xcAll()[AC.uid]||[]):[];for(const k in PRICE)if((d.cars||{})[k]||xc.includes(k))bank.cars[k]=1;else delete bank.cars[k];saveBank(1);save();if(state==='garage'){if(!own(cfg.body))set('body','kaze');panel()}}
 function accDirty(){if(!AC||AC.banned)return;xcKeep();AC.dirty=1;accKeep();if(!aTim)aTim=setTimeout(()=>{aTim=0;sync()},8000)}
@@ -1427,12 +1427,12 @@ function ownDo(a){const p=PLS&&PLS.find(p=>p.uid===pSel);if(a==='pls'){loadPls()
  if(a==='pban'){if(p.uid===AC.uid)return;const b=!p.banned;if(b&&!ask('ban'))return;change(p.uid,()=>({banned:b}),r=>r.name+(b?' is banned.':' can play again.'))}
  else if(a==='pgive')change(p.uid,r=>({coins:capN(r.coins+1000)}),r=>'Gave '+yen(1000)+' to '+r.name+'.');
  else if(a==='pset'){const n=$('pcoin').value.replace(/[^0-9]/g,'');if(!n){amsg='Type how many coins first.';accUI(1);return}change(p.uid,()=>({coins:capN(n)}),r=>r.name+' now has '+yen(capN(n))+'.')}
- else if(a==='pcars')change(p.uid,()=>({cars:Object.fromEntries(DBCARS.map(k=>[k,1]))}),r=>r.name+' has Yama and Kuro.');
+ else if(a==='pcars')change(p.uid,()=>({cars:Object.fromEntries(DBCARS.map(k=>[k,1]))}),r=>r.name+' has every car.');
  else if(a==='preset'){if(ask('reset'))change(p.uid,()=>({coins:0,best:0,up:{},cars:{}}),r=>r.name+' starts from zero.')}}
 const escH=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ago=t=>{const m=(Date.now()-t)/6e4;return!(t>0)?'never':m<2?'just now':m<60?Math.floor(m)+' min ago':m<1440?Math.floor(m/60)+' h ago':Math.floor(m/1440)+(m<2880?' day ago':' days ago')};
 const cnt=n=>n===1?'1 player':n.toLocaleString()+' players';
 function plsUI(){const L=PLS.filter(p=>String(p.name).includes(pFind)),o=(a,n)=>'<button data-c="'+a+'"'+(abusy?' disabled':'')+'>'+n+'</button>';
- return L.slice(0,200).map(p=>'<button data-p="'+escH(p.uid)+'" aria-expanded="'+(p.uid===pSel)+'"><b>'+escH(p.name)+'</b>'+(p.banned?'<i>Banned</i>':'')+'<em>'+yen(+p.coins||0)+'</em></button>'+(p.uid!==pSel?'':'<div class="pc"><p>Best score '+(+p.best||0).toLocaleString()+'. Last played '+ago(p.seen)+'.</p><div class="row"><input id="pcoin" type="text" inputmode="numeric" maxlength="10" placeholder="Coins" aria-label="Coins">'+o('pset','Set coins')+'</div><div class="row">'+o('pgive','Give '+yen(1000))+o('pcars','Yama and Kuro')+'</div><div class="row">'+(p.uid===AC.uid?'':o('pban',p.banned?'Unban':pAsk==='ban'?'Really ban?':'Ban'))+o('preset',pAsk==='reset'?'Really reset?':'Reset')+'</div></div>')).join('')||'<p>No players found.</p>'}
+ return L.slice(0,200).map(p=>'<button data-p="'+escH(p.uid)+'" aria-expanded="'+(p.uid===pSel)+'"><b>'+escH(p.name)+'</b>'+(p.banned?'<i>Banned</i>':'')+'<em>'+yen(+p.coins||0)+'</em></button>'+(p.uid!==pSel?'':'<div class="pc"><p>Best score '+(+p.best||0).toLocaleString()+'. Last played '+ago(p.seen)+'.</p><div class="row"><input id="pcoin" type="text" inputmode="numeric" maxlength="10" placeholder="Coins" aria-label="Coins">'+o('pset','Set coins')+'</div><div class="row">'+o('pgive','Give '+yen(1000))+o('pcars','All cars')+'</div><div class="row">'+(p.uid===AC.uid?'':o('pban',p.banned?'Unban':pAsk==='ban'?'Really ban?':'Ban'))+o('preset',pAsk==='reset'?'Really reset?':'Reset')+'</div></div>')).join('')||'<p>No players found.</p>'}
 function accUI(quiet){$('gname').textContent=AC?AC.name:'Account';$('gacc').setAttribute('aria-label',AC?'Account, '+AC.name:'Account');if($('acc').hidden)return;const f=document.activeElement,id=f&&$('cbody').contains(f)?f.id||(f.dataset.c?'[data-c="'+f.dataset.c+'"]':f.dataset.p?'[data-p="'+f.dataset.p+'"]':''):'',keep={};for(const i of['cname','cpass','pcoin'])if($(i))keep[i]=$(i).value;const pl=$('cbody').querySelector('.pl'),top=pl?pl.scrollTop:0,
  note=amsg?'<p class="rnote" role="alert">'+escH(amsg)+'</p>':'',dis=abusy?' disabled':'';
  $('cbody').innerHTML=EMB?'<p><b>Accounts only work on the website.</b> This copy of the game cannot reach the internet.</p><a class="golink" href="'+SITE+'" target="_blank" rel="noopener">Open the website</a>'
