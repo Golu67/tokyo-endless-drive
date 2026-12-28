@@ -7,3 +7,6 @@ An endless 3D driving game through a neon Tokyo street, in a single HTML file. B
 Controls: arrows, A/D or drag to steer (tap for one lane), S to brake, brake while steering to drift, Space for nitro, H horn, C camera (including the driver's seat), N next song, M sound, P pause, 1 to 4 for quick messages in a friend race. Phones get touch buttons. Xbox and PlayStation style controllers work too: left stick steers, right trigger is nitro, left trigger brakes, and the menus work too.
 
 Made with three.js. All textures and music are generated in the browser.
+## Accounts
+
+Players can make an account with a name and a password to keep their coins, cars and best score on any device. Accounts use Firebase (project `tokyo-endless-drive`). The key in `index.html` is public by design. `firestore.rules` decides who can read or change what: players can only save their own progress, and only owners can see all players, change progress or ban. An owner is a document in `owners` named with that player's user ID, added by hand in the Firebase console.

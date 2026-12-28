@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    // Owners are added by hand in the Firebase console. The game can never write to /owners.
+    function owner() { return request.auth != null && exists(/databases/$(database)/documents/owners/$(request.auth.uid)); }
+    function num(v, top) { return v is int && v >= 0 && v <= top; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function good(d) {
+      return num(d.coins, 1000000000) && num(d.best, 1000000000)
+        && d.up is map && d.up.keys().hasOnly(['nitro', 'grip', 'engine', 'armor', 'magnet'])
+        && num(d.up.get('nitro', 0), 5) && num(d.up.get('grip', 0), 5) && num(d.up.get('engine', 0), 5)
+        && num(d.up.get('armor', 0), 3) && num(d.up.get('magnet', 0), 4)
+        && d.cars is map && d.cars.keys().hasOnly(['yama', 'kuro'])
+        && num(d.cars.get('yama', 0), 1) && num(d.cars.get('kuro', 0), 1);
+    }
+    match /owners/{uid} {
+      allow get: if me(uid);
+    }
+    match /players/{uid} {
+      allow get: if me(uid) || owner();
+      allow list: if owner();
+      allow create: if me(uid)
+        && request.resource.data.keys().hasOnly(['name', 'coins', 'best', 'up', 'cars', 'banned', 'rev', 'seen'])
+        && request.resource.data.name is string
+        && request.resource.data.name.matches('^[a-z0-9_]{3,12}$')
+        && request.auth.token.email == request.resource.data.name + '@tokyo-endless-drive.firebaseapp.com'
+        && request.resource.data.banned == false
+        && request.resource.data.rev == 0
+        && num(request.resource.data.seen, 9000000000000)
+        && good(request.resource.data);
+      // Players save their own progress, unless they are banned.
+      allow update: if me(uid)
+        && resource.data.banned == false
+        && changed().hasOnly(['coins', 'best', 'up', 'cars', 'seen'])
+        && num(request.resource.data.seen, 9000000000000)
+        && good(request.resource.data);
+      // Owners can change progress and bans, never names.
+      allow update: if owner()
+        && changed().hasOnly(['coins', 'best', 'up', 'cars', 'banned', 'rev'])
+        && request.resource.data.banned is bool
+        && request.resource.data.rev is int
+        && good(request.resource.data);
+    }
+  }
+}
