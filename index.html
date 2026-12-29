@@ -139,7 +139,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMed
 const JP='"Dela Gothic One","Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif';
 
 /* ---------- saved setup ---------- */
-const VER=25;let sloOn=false,sloK=1;
+const VER=26;let sloOn=false,sloK=1;
 if(/^https?:/.test(location.protocol))fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{if(/^\d+$/.test(v.trim())&&+v>VER&&!sessionStorage.getItem('ted-v'+v.trim())){sessionStorage.setItem('ted-v'+v.trim(),1);if(typeof state!=='undefined'&&state!=='garage')return;return fetch(location.href,{cache:'reload'}).then(()=>location.reload())}}).catch(()=>{});
 const DEF={body:'kaze',paint:'#d3222a',finish:'gloss',accent:'#f4f1ea',livery:'twin',decal:'東京',wheel:'five',rim:'#d9dce0',wing:'gt',ride:.02,glow:'#19d3ff',lamp:'#fff3d6',tint:'dark',plate:'8086',scene:'night',map:'tour',sc0:'night',wrap:'',mode:'run',track:0,vol:.85,steer:'smooth',sens:1,gfx:'',fps:'',name:''};
 let cfg={...DEF},best=0;
@@ -1037,7 +1037,7 @@ const FEEL={smooth:{turn:6,back:9,flip:15,lo:5.5,hi:11,ang:.24,grip:11},sharp:{t
 function draft(dt){let on=0;if(G.v>25&&!G.wreck&&!G.y){const q=(x,z,l)=>{const g=-z-l;if(g>.5&&g<20&&Math.abs(x-G.x)<1.25)on=1};for(const c of cars)if(!c.fly&&!c.ramp&&!c.cop&&c.dir>0)q(c.x,c.z,(c.L+myDim.L)/2);if(racing&&RC.opp.os!=null&&!RC.lost)q(RC.opp.ox,G.run-RC.opp.os,4.4)}
  G.dfc-=dt;G.dft=clamp(G.dft+(on?1.3:-1)*dt,0,1);if(on){G.v+=3*G.dft*dt;G.nos=Math.min(1,G.nos+.12*G.dft*dt);if(G.dft>.55&&G.dfc<0){G.dfc=14;say('Slipstream','Extra speed')}}}
 function drive(dt){if(racing)fly(dt);else extras(dt);if(G.inv>0)G.inv-=dt;if(G.horn>0)G.horn-=dt;
- const rv=racing&&G.rev>0&&(G.rev-=dt,1),kl=key.ArrowLeft||key.KeyA||key.tl,kr=key.ArrowRight||key.KeyD||key.tr,L=rv?kr:kl,Rr=rv?kl:kr,B=(key.ArrowDown||key.KeyS||key.tb||PAD.b)&&!cheat('fly'),W=true,N=(key.Space||key.ShiftLeft||key.tn||PAD.n)&&G.nos>.01&&!G.wreck;
+ const rv=racing&&G.rev>0&&(G.rev-=dt,1),kl=key.ArrowLeft||key.KeyA||key.tl,kr=key.ArrowRight||key.KeyD||key.tr,L=rv?kr:kl,Rr=rv?kl:kr,B=(key.ArrowDown||key.KeyS||key.tb||PAD.b)&&!cheat('fly'),W=true,N=(key.Space||key.ShiftLeft||key.tn||PAD.n)&&G.nos>.01&&!G.wreck&&!(G.nx>0);if(G.nx>0)G.nx-=dt;
  if(cheat('god')||cheat('nos')||cheat('fast')||cheat('fly'))G.cheat=1;const VT=(66+cst('v')+3*up('engine')+7*(G.dft||0))*(cheat('fast')?1.5:1),pull=(1+.1*up('engine'))*cst('p');let acc=0;if(G.wreck){acc=-22;G.wreck+=dt}else if(B)acc=-30;else if(W||N)acc=(N?21:lerp(12.5,1.2,clamp(G.v/VT,0,1)))*pull;else acc=-3.2;
  if(!N&&G.v>VT&&!B)acc=-6;G.br=damp(G.br,B?1:0,12,dt);if(N&&G.boost<.05)G.shake=Math.max(G.shake,.4);G.boost=damp(G.boost,N?1:0,7,dt);
  G.nos=clamp(G.nos+(N?-.3/(1+.25*up('nitro')):.018*(1+.6*up('nitro'))*(!racing&&cfg.body==='rai'?3:1))*dt,0,1);if(md()==='cruise'||cheat('nos'))G.nos=1;G.v=clamp(G.v+acc*dt,0,N?VT+18:Math.max(VT,G.v));G.top=Math.max(G.top,G.v);
@@ -1091,7 +1091,7 @@ function traffic(dt){
     else if(racing)raceHit(c);
     else if(c.z>0&&c.dir>0){c.z=(c.L+myDim.L)/2+.2;c.v=G.v*.8;sfx.tap()}
     else{const h0=(cfg.mode==='run'||cfg.mode==='one')&&!cheat('god')&&rel>6&&!(G.inv>0),sv=h0&&G.shd,hurt=h0&&!sv;if(sv){G.shd=0;G.inv=1.6}spark(G.x,.6,-2,30);if(hurt)G.hearts--;
-     if(hurt&&G.hearts<=0)wreck(c);else{G.fol=0;const sm=!hurt&&G.boost>.3;sfx.boing();G.shake=.7;if(!sm)G.v*=.72;if(hurt){G.inv=2.2;pop()}if(sm){G.score+=100;spark(G.x,1,-3,50);sfx.ding(4)}say(hurt?G.hearts+(G.hearts>1?' hearts left':' heart left'):sv?'Shield saved you!':sm?'Smash!':pick(['Boing!','Bonk!','Whee!']),sm?'+100':'')}launch(c)}}
+     if(hurt&&G.hearts<=0)wreck(c);else{G.fol=0;const nb=!hurt&&!sv&&G.boost>.3,sm=nb&&cheat('god'),cr=nb&&!sm&&!(G.inv>0);if(cr){sfx.hit();G.shake=1;G.v*=.3;G.nx=1;G.slip=(Math.sign(G.x-c.x)||1)*.6;spark(G.x,.8,-2.2,40)}else{sfx.boing();G.shake=.7;if(!sm)G.v*=.72}if(hurt){G.inv=2.2;pop()}if(sm){G.score+=100;spark(G.x,1,-3,50);sfx.ding(4)}say(hurt?G.hearts+(G.hearts>1?' hearts left':' heart left'):sv?'Shield saved you!':sm?'Smash!':cr?'Crash!':pick(['Boing!','Bonk!','Whee!']),sm?'+100':'')}launch(c)}}
    else if(!c.done&&oz<=0&&c.z>0){c.done=true;if(dx<c.W+myDim.W+.85&&rel>9){G.combo=Math.min(G.combo+1,20);G.ct=5;G.near++;const p=100*G.combo*(c.dir<0?2:1);G.score+=p;G.nos=Math.min(1,G.nos+.14);sfx.near();punch=1;G.shake=Math.max(G.shake,.28);say(G.combo>1?'Near miss ×'+G.combo:'Near miss','+'+p+(c.dir<0?' oncoming':''))}}}
   c.g.position.set(c.x,c.y||0,c.z);if(c.z>60||c.z<-390){if(c.rc)c.rc=c.rc.c=null;drop(c);return false}return true})}
 const cp=new T.Vector3(-8,2,8),look=new T.Vector3();
@@ -1165,7 +1165,7 @@ function panel(){dayUI();$('tabs').innerHTML=Object.keys(TABS).map(t=>`<button r
  $('maps').innerHTML=btns('map',Object.keys(MAPS).map(k=>[k,MAPS[k].n]));
  $('scenes').innerHTML=btns('scene',Object.keys(SC).map(k=>[k,`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[k]}</svg>`+SC[k].name]));$('modes').innerHTML=btns('mode',[['run','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff4030" d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z"/></svg>'+maxH()+' hearts'],['one','<b class="x2">1</b>One life ×2'],['cruise','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" d="M12 12c-3-5-9-5-9 0s6 5 9 0 9-5 9 0-6 5-9 0z"/></svg>Free cruise']]);
  document.querySelectorAll('#scenes button').forEach(b=>b.disabled=cfg.map==='daily');
- $('best').textContent=cfg.map==='daily'?'New map every day, the same for everyone'+(dBest()?'. Your best today '+dBest().toLocaleString():''):cfg.mode==='run'?(best?'Best score '+best.toLocaleString():maxH()+' big hits end the run'):cfg.mode==='one'?'One crash ends the run. Coins count double':'Bump all you like! Nitro never runs out'}
+ $('best').textContent=cfg.map==='daily'?'New map every day, the same for everyone'+(dBest()?'. Your best today '+dBest().toLocaleString():''):cfg.mode==='run'?(best?'Best score '+best.toLocaleString():maxH()+' big hits end the run'):cfg.mode==='one'?'One crash ends the run. Coins count double':'No game over. Nitro never runs out, but it can crash'}
 function set(k,v){if(k==='scene'&&cfg.map==='daily')return;const was=cfg[k];cfg[k]=v;if(k==='map'){if(v==='daily'&&was!=='daily')cfg.sc0=cfg.scene;const s=cfg.scene;if(v==='daily')daySky();else if(was==='daily')cfg.scene=cfg.sc0;loadMap(v);if(s!==cfg.scene)setScene();save();return}save();if(k==='scene')setScene();else if(k!=='mode'&&k!=='steer'&&k!=='sens')buildMe()}
 let ltab='run';
 function lead(){const L=board[ltab];$('ltabs').innerHTML=[['run','Hearts'],['one','One life']].map(([k,n])=>`<button data-l="${k}" aria-pressed="${k===ltab}">${n}</button>`).join('');$('lbody').innerHTML=L.length?'<ol>'+L.map((r,i)=>`<li><b>${i+1}</b><span>${nick(r.n)}</span><em>${r.km.toFixed(1)} km</em><strong>${r.s.toLocaleString()}</strong></li>`).join('')+'</ol>':'<p>No runs yet. Finish a run and it shows up here.</p>'}
