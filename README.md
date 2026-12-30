@@ -21,4 +21,4 @@ New cars to save up for: Tora, Oni, Rai and Ryu. Accounts save them too.
 
 Play: https://golu67.github.io/tokyo-endless-drive/jets/
 
-The jet version, in `jets/index.html`. Fly through endless mountain canyons and dodge rock towers, arches, stone beams, balloons, other jets and missiles. Six jets, four worlds, three modes, missions and coins. Controls: WASD or arrows steer, Space boosts, Q and E barrel roll (which shakes off missiles), C camera, M next song, P pause. Dragging, touch buttons and controllers work too.
+The jet version, in `jets/index.html`. Fly through endless mountain canyons and dodge rock towers, arches, stone beams, balloons, other jets and missiles. Six jets, four worlds, three modes, missions and coins. Controls: WASD or arrows steer, Space boosts, Q and E barrel roll (which shakes off missiles), C or 1 to 5 camera (chase, close, cockpit, nose, wing), M next song, P pause. The music tab on the left picks from eight songs. Dragging, touch buttons and controllers work too.
