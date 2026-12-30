@@ -16,3 +16,9 @@ Players can make an account with a name and a password to keep their coins, cars
 Rivals pull up next to you while you drive. Beat them over 800 m for coins. There are eight, ending with Kyle.
 
 New cars to save up for: Tora, Oni, Rai and Ryu. Accounts save them too.
+
+## Mountain endless flight
+
+Play: https://golu67.github.io/tokyo-endless-drive/jets/
+
+The jet version, in `jets/index.html`. Fly through endless mountain canyons and dodge rock towers, arches, stone beams, balloons, other jets and missiles. Six jets, four worlds, three modes, missions and coins. Controls: WASD or arrows steer, Space boosts, Q and E barrel roll (which shakes off missiles), C camera, M next song, P pause. Dragging, touch buttons and controllers work too.
